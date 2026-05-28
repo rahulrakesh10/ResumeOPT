@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATS LaTeX Resume Optimizer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-label="Optimizer controls">
+        <div class="title-block">
+          <span class="eyebrow">Resume targeting studio</span>
+          <h1>ATS LaTeX Resume Optimizer</h1>
+          <p>Rewrite resume language to match a job description while preserving LaTeX structure and factual claims.</p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="loadDemo" type="button">Load demo</button>
+          <button class="primary" id="optimize" type="button">Optimize</button>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Resume optimizer workspace">
+        <div class="editor-pane">
+          <div class="pane-header">
+            <label for="resumeInput">LaTeX resume</label>
+            <span>.tex input</span>
+          </div>
+          <textarea id="resumeInput" spellcheck="false" placeholder="Paste your LaTeX resume here"></textarea>
+        </div>
+        <div class="editor-pane">
+          <div class="pane-header">
+            <label for="jobInput">Job description</label>
+            <span>target role</span>
+          </div>
+          <textarea id="jobInput" spellcheck="true" placeholder="Paste the target job description here"></textarea>
+        </div>
+      </section>
+
+      <section class="status-row" aria-live="polite">
+        <div class="score-block">
+          <span class="score-label">Keyword match</span>
+          <strong id="score">0%</strong>
+        </div>
+        <div class="meter" aria-hidden="true"><span id="meterFill"></span></div>
+        <p id="statusText">Load the demo or paste your own inputs to begin.</p>
+      </section>
+
+      <section class="results-grid" aria-label="Optimization results">
+        <aside class="analysis-panel">
+          <div class="panel-title">
+            <strong>Analysis</strong>
+            <span>ATS signals</span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Analysis views">
+            <button class="tab active" type="button" data-tab="keywords">Keywords</button>
+            <button class="tab" type="button" data-tab="changes">Changes</button>
+            <button class="tab" type="button" data-tab="warnings">Gaps</button>
+          </div>
+          <div id="keywordsPanel" class="tab-panel active"></div>
+          <div id="changesPanel" class="tab-panel"></div>
+          <div id="warningsPanel" class="tab-panel"></div>
+        </aside>
+
+        <section class="output-panel">
+          <div class="panel-title">
+            <strong>Optimized resume</strong>
+            <span>preserves original LaTeX</span>
+          </div>
+          <div class="output-header">
+            <div class="view-toggle" role="group" aria-label="Output view">
+              <button class="toggle active" type="button" data-view="latex">LaTeX</button>
+              <button class="toggle" type="button" data-view="diff">Diff</button>
+            </div>
+            <button class="secondary" id="copyOutput" type="button">Copy output</button>
+          </div>
+          <textarea id="outputLatex" spellcheck="false" readonly placeholder="Optimized LaTeX will appear here"></textarea>
+          <div id="diffView" class="diff-view" hidden></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
