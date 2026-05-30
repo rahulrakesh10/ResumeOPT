@@ -2,6 +2,23 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 
+async function loadEnvFile() {
+  try {
+    const envText = await readFile(join(process.cwd(), ".env"), "utf8");
+    for (const line of envText.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const match = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
+      if (!match || process.env[match[1]]) continue;
+      process.env[match[1]] = match[2].trim().replace(/^["\']|["\']$/g, "");
+    }
+  } catch {
+    // .env is optional.
+  }
+}
+
+await loadEnvFile();
+
 const port = Number(process.env.PORT || 4173);
 const host = process.env.HOST || "127.0.0.1";
 const root = join(process.cwd(), "public");
@@ -44,9 +61,24 @@ ${jobDescription}`;
 }
 
 function parseJsonText(text) {
-  const cleaned = text.replace(/^```json\s*|\s*```$/g, "").trim();
+  const cleaned = text.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
   const match = cleaned.match(/\{[\s\S]*\}/);
-  return JSON.parse(match ? match[0] : cleaned);
+  const jsonText = match ? match[0] : cleaned;
+
+  try {
+    return JSON.parse(jsonText);
+  } catch (error) {
+    const base64Match = jsonText.match(/"optimizedLatexBase64"\s*:\s*"([^"]+)"/);
+    if (base64Match) {
+      return {
+        optimizedLatexBase64: base64Match[1],
+        keywords: [],
+        changes: [],
+        warnings: ["Gemini returned imperfect JSON, but the optimized LaTeX was recovered."]
+      };
+    }
+    throw new Error(`Gemini returned invalid JSON: ${error.message}`);
+  }
 }
 
 async function optimizeWithGemini(resumeLatex, jobDescription) {
@@ -101,11 +133,20 @@ async function optimizeWithGemini(resumeLatex, jobDescription) {
 
   const data = await response.json();
   const text = data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
+  if (!text.trim()) {
+    throw new Error("Gemini returned an empty response. Try a shorter resume/job description or a different Gemini model.");
+  }
   const parsed = parseJsonText(text);
   if (parsed.optimizedLatexBase64 && !parsed.optimizedLatex) {
     parsed.optimizedLatex = Buffer.from(parsed.optimizedLatexBase64, "base64").toString("utf8");
     delete parsed.optimizedLatexBase64;
   }
+  if (!parsed.optimizedLatex) {
+    throw new Error("Gemini did not return optimized LaTeX. Try again or use GEMINI_MODEL=gemini-1.5-flash.");
+  }
+  parsed.keywords ||= [];
+  parsed.changes ||= [];
+  parsed.warnings ||= [];
   return parsed;
 }
 

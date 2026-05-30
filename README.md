@@ -22,6 +22,20 @@ The app includes a local `/api/optimize` proxy so your Gemini API key does not l
 GEMINI_API_KEY=your_key npm run dev
 ```
 
+## Using .env
+
+You can also create a `.env` file in this folder:
+
+```text
+GEMINI_API_KEY=your_key
+```
+
+Then run:
+
+```bash
+npm run dev
+```
+
 Optional model override:
 
 ```bash
